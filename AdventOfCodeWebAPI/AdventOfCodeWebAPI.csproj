@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdventOfCodeCore\AdventOfCodeCore.csproj" />
+  </ItemGroup>
+
+  <!--
+    Year projects are NOT compile-time references: the API loads them at runtime from the "solvers" folder.
+    These references only make every ..\Year*\Year*.csproj build before the API (no code reference),
+    so a new year project is picked up automatically.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Year*\Year*.csproj" ReferenceOutputAssembly="false" Private="false" SolverProject="true" />
+  </ItemGroup>
+
+  <!-- Collect each year project's build output folder. -->
+  <Target Name="ResolveSolverOutputs">
+    <MSBuild Projects="@(ProjectReference)" Condition="'%(ProjectReference.SolverProject)' == 'true'" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_SolverTargetPath" />
+    </MSBuild>
+    <ItemGroup>
+      <_SolverOutputFile Include="%(_SolverTargetPath.RootDir)%(_SolverTargetPath.Directory)**\*" SolverName="%(_SolverTargetPath.Filename)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Copy each year's output to <output>\solvers\<YearName>\ after build and publish. -->
+  <Target Name="CopySolversToOutput" AfterTargets="Build" DependsOnTargets="ResolveSolverOutputs">
+    <Copy SourceFiles="@(_SolverOutputFile)" DestinationFiles="@(_SolverOutputFile->'$(OutDir)solvers\%(SolverName)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopySolversToPublish" AfterTargets="Publish" DependsOnTargets="ResolveSolverOutputs">
+    <Copy SourceFiles="@(_SolverOutputFile)" DestinationFiles="@(_SolverOutputFile->'$(PublishDir)solvers\%(SolverName)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
