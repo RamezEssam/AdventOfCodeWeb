@@ -46,9 +46,9 @@ public class DayController : ControllerBase
         {
             return Ok(solve());
         }
-        catch (Exception ex) when (ex is FormatException or OverflowException)
+        catch (Exception ex)
         {
-            // Solvers throw FormatException (or OverflowException from int.Parse) for malformed puzzle input.
+            // Any failure inside a solver is treated as a problem with the puzzle input.
             return BadRequest($"Invalid puzzle input: {ex.Message}");
         }
     }
