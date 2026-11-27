@@ -11,6 +11,12 @@ builder.Services.AddControllers(options =>
 // Solvers are discovered at runtime from the Year*.dll assemblies in the "solvers" folder (see appsettings.json).
 builder.Services.AddSolversFromDirectory(builder.Configuration);
 
+// Let the browser frontends listed in appsettings.json ("Cors:AllowedOrigins") call this API.
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -26,6 +32,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors();
 app.MapControllers();
 
 app.Run();
