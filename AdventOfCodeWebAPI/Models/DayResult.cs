@@ -3,7 +3,8 @@ using System.Text.Json.Serialization;
 namespace AdventOfCodeWebAPI.Models;
 
 /// <summary>
-/// The answer for the requested part. Only that part is serialized, e.g. <c>{"Part1":"7"}</c>.
+/// The answer(s) for a request. Parts that weren't requested are left out of the JSON,
+/// e.g. <c>{"Part1":"7"}</c> for a single part or <c>{"Part1":"7","Part2":"30"}</c> for both.
 /// </summary>
 public class DayResult
 {
