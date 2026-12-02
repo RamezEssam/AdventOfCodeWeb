@@ -39,21 +39,29 @@ namespace Year2026.Solvers
         private string GetLongestPath(string path, char[] waypoints)
         {
             int n = waypoints.Length;
-            var stops = new List<char>(path);
             var map = new Dictionary<char, int>();
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < path.Length; i++)
             {
-                map[waypoints[i]] = i;
+                var key = path[i];
+                if (map.ContainsKey(key))
+                {
+                    map[key] = map[key] + 1;
+                }else
+                {
+                    map[key] = 1;
+                }
+                
             }
             StringBuilder sb = new();
-            int start = map['r'];
+            int start = 0;
             for (int step = 0; step < n; step++)
             {
                 int index = ((start - step) % n + n) % n;
-                while (stops.Contains(waypoints[index]))
+                char key = waypoints[index];
+                while (map.TryGetValue(key, out int count) && count > 0)
                 {
-                    sb.Append(waypoints[index]);
-                    stops.Remove(waypoints[index]);
+                    sb.Append(key);
+                    map[key] = count - 1;
                 }
             }
             return sb.ToString();
