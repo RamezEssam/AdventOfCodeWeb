@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AdventOfCodeCore;
 using AdventOfCodeWebAPI.Models;
 using AdventOfCodeWebAPI.Solvers;
@@ -30,7 +31,7 @@ public class DayController : ControllerBase
 
             await Task.WhenAll(part1, part2);
 
-            return new DayResult { Part1 = part1.Result, Part2 = part2.Result };
+            return DayResult.ForBoth(part1.Result, part2.Result);
         });
 
     // POST api/year/2016/day/12/part/1
@@ -64,26 +65,30 @@ public class DayController : ControllerBase
 
     /// <summary>
     /// Runs one part on the thread pool, since solvers are synchronous and CPU-bound.
-    /// Returns "Not Implemented" when there's no solver for the day or the part isn't written yet.
+    /// Returns "Not Implemented" (with no elapsed time) when there's no solver for the day or the part isn't written yet.
     /// </summary>
-    private Task<string> RunPartAsync(int year, int day, int part, string input, CancellationToken cancellationToken)
+    private Task<PartResult> RunPartAsync(int year, int day, int part, string input, CancellationToken cancellationToken)
     {
         var solver = _solvers.Get(year, day);
 
         if (solver is null)
         {
-            return Task.FromResult(SolverResult.NotImplemented);
+            return Task.FromResult(PartResult.NotImplemented);
         }
 
         return Task.Run(() =>
         {
+            var stopwatch = Stopwatch.StartNew();
+
             try
             {
-                return part == 1 ? solver.SolvePart1(input) : solver.SolvePart2(input);
+                var answer = part == 1 ? solver.SolvePart1(input) : solver.SolvePart2(input);
+
+                return PartResult.Solved(answer, stopwatch.Elapsed);
             }
             catch (NotImplementedException)
             {
-                return SolverResult.NotImplemented;
+                return PartResult.NotImplemented;
             }
         }, cancellationToken);
     }
