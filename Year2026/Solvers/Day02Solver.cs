@@ -43,14 +43,9 @@ namespace Year2026.Solvers
             for (int i = 0; i < path.Length; i++)
             {
                 var key = path[i];
-                if (map.ContainsKey(key))
-                {
-                    map[key] = map[key] + 1;
-                }else
-                {
-                    map[key] = 1;
-                }
-                
+                map.TryGetValue(key, out int count);
+                map[key] = count + 1;
+
             }
             StringBuilder sb = new();
             int start = 0;
