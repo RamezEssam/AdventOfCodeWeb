@@ -54,7 +54,7 @@ namespace Year2026.Entities
     {
         private int Width { get; }
         private int Height { get; }
-        private bool[,] Trees { get; }
+        private bool[,] Trees { get; set; }
 
         private static readonly (int sx, int sy)[] Directions = [(1, 1), (-1, 1), (1, -1), (-1, -1)];
         public ForestMap(string input)
@@ -106,17 +106,53 @@ namespace Year2026.Entities
             {
                 for (int x=0; x<Width; x++)
                 {
-                    for(int i = 1; i < Math.Min(Width, Height); i++)
+                    if (IsTree(x, y))
                     {
-                        if (IsTree(x, y))
+                        for (int i = 1; i < Math.Min(Width, Height); i++)
                         {
                             squares.UnionWith(GetSquares(x, y, i));
                         }
-                        
+
                     }
+                        
                 }
             }
             return squares.Count;
         }
+
+
+
+        public int CountSquares(bool includeGridAligned = true, bool includeTilted = true)
+        {
+            int count = 0;
+            int max = Math.Max(Width, Height);
+
+            for (int y = 0; y < Height; y++)
+            {
+                for (int x = 0; x < Width; x++)
+                {
+                    if (!IsTree(x, y)) continue;
+
+                    for (int a = 1; a < max; a++)
+                    {
+                        for (int b = 0; b < max; b++)
+                        {
+                            bool tilted = b != 0;
+                            if (tilted ? !includeTilted : !includeGridAligned) continue;
+
+                            if (IsTree(x + a, y + b) &&
+                                IsTree(x + a - b, y + b + a) &&
+                                IsTree(x - b, y + a))
+                            {
+                                count++;
+                            }
+                        }
+                    }
+                }
+            }
+            return count;
+        }
+
+        public int CountNonGridAlignedSquares() => CountSquares(includeGridAligned: true);
     }
 }
