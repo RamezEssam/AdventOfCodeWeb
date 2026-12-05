@@ -103,6 +103,47 @@ namespace AdventOfCodeCore.Utilities
             return result;
         }
 
+        // ---------------- Permutations with replacement (order matters, repeats allowed) ----------------
+
+        /// <summary>
+        /// All ordered sequences of length n where each position can be any element,
+        /// including ones already used (the Cartesian product of the list with itself n times).
+        /// Unlike <see cref="GetPermutations"/>, n may exceed the number of items.
+        /// </summary>
+        public IEnumerable<IReadOnlyList<T>> GetPermutationsWithReplacement(int n)
+        {
+            if (n < 0)
+                throw new ArgumentOutOfRangeException(nameof(n), "n must be non-negative.");
+
+            return PermuteWithReplacement(new int[n], 0);
+        }
+
+        private IEnumerable<IReadOnlyList<T>> PermuteWithReplacement(int[] indices, int depth)
+        {
+            if (depth == indices.Length)
+            {
+                yield return Pick(indices);
+                yield break;
+            }
+
+            for (int i = 0; i < _items.Count; i++)
+            {
+                indices[depth] = i;
+
+                foreach (var p in PermuteWithReplacement(indices, depth + 1))
+                    yield return p;
+            }
+        }
+
+        public long CountPermutationsWithReplacement(int n)
+        {
+            if (n < 0) return 0;
+            long result = 1;
+            for (int i = 0; i < n; i++)
+                result *= _items.Count;   // m^n
+            return result;
+        }
+
         // ---------------- Helpers ----------------
 
         private T[] Pick(int[] indices)
