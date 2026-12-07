@@ -21,8 +21,8 @@ namespace Year2026.Solvers
 
         public string SolvePart2(string input)
         {
-            var lavaFlows = new LavaFlows(input);
-            return lavaFlows.GetLocation("FQKVDM").GetCoordinate().ToString();
+            var solution = new LavaFlowEquations(input).Solve("X");
+            return solution.Coordinate is { } coordinate ? coordinate.ToString() : solution.ToString();
         }
 
 

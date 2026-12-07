@@ -121,7 +121,7 @@ namespace Year2026.Entities
 
         private static Coordinate Add(Coordinate a, Coordinate b) => new(a.X + b.X, a.Y + b.Y);
 
-        // NOTE: integer midpoint truncates toward zero when the sum is odd — adjust if the puzzle says otherwise.
+        // NOTE: integer midpoint truncates toward zero when the sum is odd
         private static Coordinate Midpoint(Coordinate a, Coordinate b) => new((a.X + b.X) / 2, (a.Y + b.Y) / 2);
 
         public override string ToString() => Name;
