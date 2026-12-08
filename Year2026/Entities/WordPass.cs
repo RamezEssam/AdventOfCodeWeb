@@ -80,7 +80,7 @@ namespace Year2026.Entities
                 ulong r = (AdventMath.ISqrt(8 * t + 1) - 1) / 2;  // r = k - 1
                 ulong k = r + 1;
                 ulong j = n - ((ulong)m + r * (r + 1) / 2);
-                n = 2 * k - 2 - j;
+                n = 2 * k - 2 - j; // This line encodes the puzzle rule. Chunk k is the window of k characters starting at index k−1, reversed
             }
             return seed[(int)n];
         }
