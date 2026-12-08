@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
+
+using AdventOfCodeCore.Utilities;
 
 namespace Year2026.Entities
 {
@@ -46,6 +49,9 @@ namespace Year2026.Entities
             PasswordLength = int.Parse(passwordLengthPart[1]);
         }
 
+
+
+
         public string GeneratePassword()
         {
             var password = new StringBuilder(Seed);
@@ -56,15 +62,38 @@ namespace Year2026.Entities
             {
                 if (password.Length >= PasswordStart + PasswordLength) break;
 
-                var currentSlice = password.ToString().Substring(index, index == 0 ? 1 : index + 1);
+                var currentSlice = password.ToString(index, index == 0 ? 1 : index + 1);
 
                 password.Append(new string(currentSlice.Reverse().ToArray()));
                 
                 index++;
-
-
             }
-            return password.ToString().Substring(PasswordStart-1, PasswordLength);
+            return password.ToString(PasswordStart - 1, PasswordLength);
+        }
+
+        private static char NthChar(string seed, ulong n)
+        {
+            int m = seed.Length;
+            while (n >= (ulong)m)
+            {
+                ulong t = n - (ulong)m;
+                ulong r = (AdventMath.ISqrt(8 * t + 1) - 1) / 2;  // r = k - 1
+                ulong k = r + 1;
+                ulong j = n - ((ulong)m + r * (r + 1) / 2);
+                n = 2 * k - 2 - j;
+            }
+            return seed[(int)n];
+        }
+
+        public string GeneratePassword(ulong start)
+        {
+            var sb = new StringBuilder();
+
+            for (ulong i = start + (ulong)(PasswordStart) - 1; i < start + (ulong)(PasswordStart) - 1 + (ulong)PasswordLength; i++)
+            {
+                sb.Append(NthChar(Seed, i));
+            }
+            return sb.ToString();
         }
     }
 }
