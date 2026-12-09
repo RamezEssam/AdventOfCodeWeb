@@ -221,5 +221,145 @@ namespace Year2026.Entities
             }
             return cost;
         }
+
+        // Part 2: fill every damaged tile so all traces form one single closed loop, then cost the whole board
+        public long CalculateFullPrintingCost()
+        {
+            this.Fix(); // lock in forced tiles first to shrink the search
+            if (!CompleteLoop())
+            {
+                throw new InvalidOperationException("No filling makes the board a single connected loop.");
+            }
+            return CalcualtePrintingCost();
+        }
+
+        private static readonly (BoardTileType Type, BoardTileDirection[] Directions, int BaseCost)[] TraceShapes =
+        [
+            (BoardTileType.ConnectedVertical, [BoardTileDirection.Up, BoardTileDirection.Down], 2),
+            (BoardTileType.ConnectedHorizontal, [BoardTileDirection.Left, BoardTileDirection.Right], 3),
+            (BoardTileType.ConnectedDownRight, [BoardTileDirection.Down, BoardTileDirection.Right], 5),
+            (BoardTileType.ConnectedDownLeft, [BoardTileDirection.Down, BoardTileDirection.Left], 7),
+            (BoardTileType.ConnectedUpRight, [BoardTileDirection.Up, BoardTileDirection.Right], 11),
+            (BoardTileType.ConnectedUpLeft, [BoardTileDirection.Up, BoardTileDirection.Left], 13),
+        ];
+
+        // Backtracking over non-obstruction tiles in reading order (iterative, so big boards don't overflow the stack).
+        // A tile's up/left sides are dictated by tiles already placed; only down/right are real choices.
+        // A union-find with rollback rejects any loop that closes before the very last tile.
+        private bool CompleteLoop()
+        {
+            var cells = new List<(int Y, int X)>();
+            var free = new bool[Height, Width];
+            for (int y = 0; y < Height; y++)
+            {
+                for (int x = 0; x < Width; x++)
+                {
+                    if (Tiles[y, x].Type == BoardTileType.Obstruction) continue;
+                    cells.Add((y, x));
+                    free[y, x] = Tiles[y, x].Type == BoardTileType.Damaged;
+                }
+            }
+
+            int n = cells.Count;
+            // A single loop on a grid alternates checkerboard colours, so it needs an even tile count
+            if (n == 0 || n % 2 != 0) return false;
+
+            var parent = new int[Height * Width];
+            var size = new int[Height * Width];
+            for (int k = 0; k < parent.Length; k++) { parent[k] = k; size[k] = 1; }
+            var history = new Stack<int>(); // roots attached by each union, for rollback
+            var unionsAt = new int[n];
+            var choice = new int[n];
+            Array.Fill(choice, -1);
+
+            int Find(int a) { while (parent[a] != a) a = parent[a]; return a; }
+
+            void Rollback(int i)
+            {
+                for (int k = 0; k < unionsAt[i]; k++)
+                {
+                    var child = history.Pop();
+                    size[parent[child]] -= size[child];
+                    parent[child] = child;
+                }
+                unionsAt[i] = 0;
+            }
+
+            // Connects tile a to b; false if they were already connected (a loop closes)
+            bool Connect(int i, int a, int b)
+            {
+                int ra = Find(a), rb = Find(b);
+                if (ra == rb) return false;
+                if (size[ra] < size[rb]) (ra, rb) = (rb, ra);
+                parent[rb] = ra;
+                size[ra] += size[rb];
+                history.Push(rb);
+                unionsAt[i]++;
+                return true;
+            }
+
+            int i = 0;
+            while (i >= 0 && i < n)
+            {
+                var (y, x) = cells[i];
+                Rollback(i); // undo the previous option tried here, if any
+
+                bool placed = false;
+                int optionCount = free[y, x] ? TraceShapes.Length : 1;
+                while (!placed && ++choice[i] < optionCount)
+                {
+                    var shape = free[y, x]
+                        ? TraceShapes[choice[i]]
+                        : (Tiles[y, x].Type, Tiles[y, x].Directions, Tiles[y, x].BaseCost);
+
+                    if (!Fits(y, x, shape.Directions, free)) continue;
+                    if (free[y, x]) Tiles[y, x] = new BoardTile(x, y, shape.Type, shape.Directions, shape.BaseCost);
+
+                    int id = y * Width + x;
+                    bool ok = true;
+                    if (shape.Directions.Contains(BoardTileDirection.Up) && !Connect(i, id, id - Width))
+                        ok = i == n - 1; // only the last tile may close the loop
+                    if (ok && shape.Directions.Contains(BoardTileDirection.Left) && !Connect(i, id, id - 1))
+                        ok = i == n - 1;
+
+                    if (!ok) { Rollback(i); continue; }
+                    placed = true;
+                }
+
+                if (!placed)
+                {
+                    choice[i] = -1;
+                    if (free[y, x]) Tiles[y, x] = new BoardTile(x, y, BoardTileType.Damaged, [BoardTileDirection.UnKnown], 0);
+                    i--;
+                    continue;
+                }
+                i++;
+            }
+            return i == n;
+        }
+
+        // Checks a shape against placed tiles above/left (must match exactly) and the unplaced tiles below/right
+        private bool Fits(int y, int x, BoardTileDirection[] dirs, bool[,] free)
+        {
+            bool up = dirs.Contains(BoardTileDirection.Up);
+            bool down = dirs.Contains(BoardTileDirection.Down);
+            bool left = dirs.Contains(BoardTileDirection.Left);
+            bool right = dirs.Contains(BoardTileDirection.Right);
+
+            bool aboveConnects = y > 0 && Tiles[y - 1, x].Directions.Contains(BoardTileDirection.Down);
+            if (up != aboveConnects) return false;
+            bool leftConnects = x > 0 && Tiles[y, x - 1].Directions.Contains(BoardTileDirection.Right);
+            if (left != leftConnects) return false;
+
+            if (down && (y == Height - 1 || Tiles[y + 1, x].Type == BoardTileType.Obstruction)) return false;
+            if (y < Height - 1 && !free[y + 1, x] && Tiles[y + 1, x].Type != BoardTileType.Obstruction
+                && Tiles[y + 1, x].Directions.Contains(BoardTileDirection.Up) != down) return false;
+
+            if (right && (x == Width - 1 || Tiles[y, x + 1].Type == BoardTileType.Obstruction)) return false;
+            if (x < Width - 1 && !free[y, x + 1] && Tiles[y, x + 1].Type != BoardTileType.Obstruction
+                && Tiles[y, x + 1].Directions.Contains(BoardTileDirection.Left) != right) return false;
+
+            return true;
+        }
     }
 }

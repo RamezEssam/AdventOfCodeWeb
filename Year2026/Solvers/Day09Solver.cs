@@ -21,7 +21,8 @@ namespace Year2026.Solvers
 
         public string SolvePart2(string input)
         {
-            return SolverResult.NotImplemented;
+            var board = new MainBoard(input);
+            return board.CalculateFullPrintingCost().ToString();
         }
 
 
