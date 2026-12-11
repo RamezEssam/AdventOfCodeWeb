@@ -21,7 +21,8 @@ namespace Year2026.Solvers
 
         public string SolvePart2(string input)
         {
-            return SolverResult.NotImplemented;
+            var compiler = new WarehouseCompiler(input, 0, 2026);
+            return compiler.CountInitialValuesReachingTarget().ToString();
         }
 
 
