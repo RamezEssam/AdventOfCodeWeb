@@ -1,7 +1,7 @@
 ﻿using AdventOfCodeCore;
 using Year2023.Entity;
 
-namespace Year2023
+namespace Year2023.Solvers
 {
     public class Day05Solver : ISolver
     {
