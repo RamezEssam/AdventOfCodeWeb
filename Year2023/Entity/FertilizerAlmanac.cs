@@ -14,6 +14,8 @@ namespace Year2023.Entity
 
         private static readonly Regex MapRegex = new Regex(@"\w+-to-(\w+)\s+map", RegexOptions.Compiled);
 
+        private static readonly string[] Path = { "soil", "fertilizer", "water", "light", "temperature", "humidity", "location" };
+
         private Dictionary<string, List<(Range Source, Range Target)>> Mapping = new();
 
         public FertilizerAlmanac(string input)
@@ -54,12 +56,12 @@ namespace Year2023.Entity
         public long FindLowestLocation()
         {
             var minLocation = long.MaxValue;
-            string[] path = { "soil", "fertilizer", "water", "light", "temperature", "humidity", "location" };
+
 
             foreach (var seed in Seeds)
             {
                 var start = seed;
-                foreach (var stop in path)
+                foreach (var stop in Path)
                 {
                     if(!Mapping.TryGetValue(stop, out var ranges))
                     {
@@ -80,6 +82,93 @@ namespace Year2023.Entity
             }
 
             return minLocation;
+        }
+
+        private Range? Intersect(Range r1, Range r2)
+        {
+            var start = Math.Max(r1.Start, r2.Start);
+            var end = Math.Min(r1.Start + r1.Length, r2.Start + r2.Length);
+            if (start >= end)
+                return null;
+            return new Range(start, end - start);
+        }
+
+        public long FindLowestLocationRanges()
+        {
+            var seedRanges = new List<Range>();
+
+            if (Seeds.Count % 2 != 0)
+                throw new ArgumentException("Incomplete seed ranges");
+
+            for (int i = 0; i < Seeds.Count; i += 2)
+            {
+                seedRanges.Add(new Range(Seeds[i], Seeds[i + 1]));
+            }
+
+            var currentRanges = seedRanges;
+
+            foreach (var stop in Path)
+            {
+                if (!Mapping.TryGetValue(stop, out var mappings))
+                    throw new ArgumentException($"{stop} range not found");
+
+                var nextRanges = new List<Range>();
+
+                foreach (var currentRange in currentRanges)
+                {
+                    var unmappedRanges = new List<Range> { currentRange };
+
+                    foreach (var mapping in mappings)
+                    {
+                        var remainingRanges = new List<Range>();
+
+                        foreach (var unmapped in unmappedRanges)
+                        {
+                            var intersection = Intersect(unmapped, mapping.Source);
+
+                            if (!intersection.HasValue)
+                            {
+                                remainingRanges.Add(unmapped);
+                                continue;
+                            }
+
+                            var intersect = intersection.Value;
+
+                            nextRanges.Add(new Range(
+                                mapping.Target.Start + (intersect.Start - mapping.Source.Start),
+                                intersect.Length
+                            ));
+
+                            if (unmapped.Start < intersect.Start)
+                            {
+                                remainingRanges.Add(new Range(
+                                    unmapped.Start,
+                                    intersect.Start - unmapped.Start
+                                ));
+                            }
+
+                            var unmappedEnd = unmapped.Start + unmapped.Length;
+                            var intersectionEnd = intersect.Start + intersect.Length;
+
+                            if (intersectionEnd < unmappedEnd)
+                            {
+                                remainingRanges.Add(new Range(
+                                    intersectionEnd,
+                                    unmappedEnd - intersectionEnd
+                                ));
+                            }
+                        }
+
+                        unmappedRanges = remainingRanges;
+                    }
+
+                    nextRanges.AddRange(unmappedRanges);
+                }
+
+                currentRanges = nextRanges;
+            }
+
+            return currentRanges.Min(r => r.Start);
         }
     }
 }

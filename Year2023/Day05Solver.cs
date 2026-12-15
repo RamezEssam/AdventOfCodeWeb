@@ -17,7 +17,8 @@ namespace Year2023
 
         public string SolvePart2(string input)
         {
-            return SolverResult.NotImplemented;
+            var almanac = new FertilizerAlmanac(input);
+            return almanac.FindLowestLocationRanges().ToString();
         }
     }
 }
