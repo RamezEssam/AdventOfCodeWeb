@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.12.12405.243 stable
+VisualStudioVersion = 18.12.12405.243
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventOfCodeWebAPI", "AdventOfCodeWebAPI\AdventOfCodeWebAPI.csproj", "{0CDA0314-EE47-4EDF-B889-28224A1A5BD9}"
 EndProject
@@ -10,6 +10,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventOfCodeCore", "AdventOfCodeCore\AdventOfCodeCore.csproj", "{CDDDC2C0-D6B4-4800-8AE6-D47B0DEC07F9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Year2026", "Year2026\Year2026.csproj", "{74536F4D-A78F-4FFF-9981-3F145D98FD84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Year2023", "Year2023\Year2023.csproj", "{092C0732-DBFF-40B0-B2F3-E0F920EA6D6B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{74536F4D-A78F-4FFF-9981-3F145D98FD84}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{74536F4D-A78F-4FFF-9981-3F145D98FD84}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{74536F4D-A78F-4FFF-9981-3F145D98FD84}.Release|Any CPU.Build.0 = Release|Any CPU
+		{092C0732-DBFF-40B0-B2F3-E0F920EA6D6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{092C0732-DBFF-40B0-B2F3-E0F920EA6D6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{092C0732-DBFF-40B0-B2F3-E0F920EA6D6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{092C0732-DBFF-40B0-B2F3-E0F920EA6D6B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
