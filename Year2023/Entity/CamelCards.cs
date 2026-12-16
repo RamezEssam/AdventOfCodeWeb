@@ -41,22 +41,6 @@ namespace Year2023.Entity
         Ace
     }
 
-    internal enum JokerCardType
-    {
-        Joker,
-        Two,
-        Three,
-        Four,
-        Five,
-        Six,
-        Seven,
-        Eight,
-        Nine,
-        Ten,
-        Queen,
-        King,
-        Ace
-    }
 
     internal static class CardTypeExtensions
     {
