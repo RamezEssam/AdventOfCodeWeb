@@ -22,7 +22,8 @@ namespace Year2023.Solvers
 
         public string SolvePart2(string input)
         {
-            return SolverResult.NotImplemented;
+            var camelCards = new CamelCards(input, enableJoker: true);
+            return camelCards.GetTotalWinnings().ToString();
         }
     }
 }
