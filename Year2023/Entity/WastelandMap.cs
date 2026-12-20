@@ -45,73 +45,39 @@ namespace Year2023.Entity
         }
 
 
-        public long GetNumberOfSteps(string start, string end)
+
+        private long GetNumberOfSteps(string start, Func<string, bool> endFilter)
         {
-            int index = 0;
+            if (!Map.ContainsKey(start))
+                throw new ArgumentException($"Start node '{start}' does not exist in the map.");
 
             var currentNode = start;
-
             long steps = 0;
-
-            while (true)
-            {
-                if (currentNode == end) return steps;
-
-                char currentInstruction = Instructions[index];
-
-                if (Map.TryGetValue(currentNode, out var nbrs))
-                {
-                    steps += 1;
-                    currentNode = currentInstruction == 'R' ? nbrs.Right : nbrs.Left;
-                }
-                else
-                {
-                    throw new ArgumentException($"{currentNode} does not exist in the map.");
-                }
-
-                index = (index + 1) % Instructions.Count;
-            }
-
-            
-        }
-
-        public long GetNumberOfStepsParallel(string start, string end)
-        {
             int index = 0;
 
-            var currentNodes = Map.Keys.Where(x => x.EndsWith(start)).ToList();
-
-            long steps = 0;
-
-            while (true)
+            while (!endFilter(currentNode))
             {
-                if (currentNodes.All(x => x.EndsWith(end))) return steps;
+                if (!Map.TryGetValue(currentNode, out var nbrs))
+                    throw new InvalidOperationException($"Node '{currentNode}' does not exist in the map.");
 
-                char currentInstruction = Instructions[index];
-
-                var nextNodes = new List<string>();
-                foreach (var node in currentNodes)
-                {
-                    if (Map.TryGetValue(node, out var nbrs))
-                    {
-                        
-                        var nextnode = currentInstruction == 'R' ? nbrs.Right : nbrs.Left;
-                        nextNodes.Add(nextnode);
-                    }
-                    else
-                    {
-                        throw new ArgumentException($"{node} does not exist in the map.");
-                    }
-                }
-                steps += 1;
-
-                currentNodes = nextNodes;
-
-
+                currentNode = Instructions[index] == 'R' ? nbrs.Right : nbrs.Left;
+                steps++;
                 index = (index + 1) % Instructions.Count;
             }
-
-
+            return steps;
         }
+
+        public long GetNumberOfSteps(string start, string end)
+            => GetNumberOfSteps(start, n => n == end);
+
+        public long GetGhostSteps(char start, char end)
+            => Map.Keys.Where(n => n.EndsWith(start))
+                       .Select(s => GetNumberOfSteps(s, n => n.EndsWith(end)))
+                       .Aggregate(Lcm);
+
+        private static long Gcd(long a, long b) => b == 0 ? a : Gcd(b, a % b);
+        private static long Lcm(long a, long b) => a / Gcd(a, b) * b;
+
+
     }
 }

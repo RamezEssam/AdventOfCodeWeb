@@ -23,7 +23,7 @@ namespace Year2023.Solvers
         public string SolvePart2(string input)
         {
             var map = new WastelandMap(input);
-            return map.GetNumberOfStepsParallel("A", "Z").ToString();
+            return map.GetGhostSteps('A', 'Z').ToString();
         }
     }
 }
