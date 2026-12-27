@@ -175,5 +175,75 @@ namespace Year2023.Entity
 
             return maxDistance;
         }
+
+        private List<(int X, int Y)> GetOrderedPerimeter()
+        {
+            var start = MazeMap.First(
+                x => x.Value == PipeType.StartPipe
+            ).Key;
+
+            var perimeter = new List<(int X, int Y)>();
+
+            var previous = ((int X, int Y)?)null;
+            var current = start;
+
+            do
+            {
+                perimeter.Add(current);
+
+                var next = GetNeighbors(current.X, current.Y)
+                    .FirstOrDefault(n => n != previous);
+
+                previous = current;
+                current = next;
+
+            } while (current != start);
+
+            return perimeter;
+        }
+
+        public long CountEnclosedTiles()
+        {
+            var loop = GetOrderedPerimeter().ToHashSet();
+
+            long count = 0;
+            int maxX = MazeMap.Keys.Max(p => p.X);
+            int maxY = MazeMap.Keys.Max(p => p.Y);
+
+
+            for (int y = 0; y <= maxY; y++)
+            {
+                bool inside = false;
+
+                for (int x = 0; x <= maxX; x++)
+                {
+                    if (loop.Contains((x, y)))
+                    {
+                        var pipe = MazeMap[(x, y)];
+
+                        switch (pipe)
+                        {
+                            case PipeType.Vertical:  // |
+                            case PipeType.NorthEast: // L
+                            case PipeType.NorthWest: // J
+                                inside = !inside;
+                                break;
+                            case PipeType.SouthEast: // F
+                            case PipeType.SouthWest: // 7
+                                break; // no need to flip the inside flag since south crossings are cancelled out by the north crossing
+                            case PipeType.StartPipe:
+                                if (GetNeighbors(x, y).Contains((x, y - 1))) inside = !inside;
+                                break;
+                        }
+                    }
+                    else if (inside)
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
     }
 }

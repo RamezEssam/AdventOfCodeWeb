@@ -23,7 +23,8 @@ namespace Year2023.Solvers
 
         public string SolvePart2(string input)
         {
-            return SolverResult.NotImplemented;
+            var maze = new PipeMaze(input);
+            return maze.CountEnclosedTiles().ToString();
         }
     }
 }
